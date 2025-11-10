@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scanner Barcode</title>
+  <script src="https://unpkg.com/@zxing/library@latest"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    #video {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 12px;
+    }
+    #message {
+      margin-top: 1rem;
+      text-align: center;
+      color: #0f0;
+    }
+  </style>
+</head>
+<body>
+  <video id="video" playsinline autoplay></video>
+  <div id="message">Inquadra un codice a barre o QR...</div>
+
+  <script>
+    const codeReader = new ZXing.BrowserMultiFormatReader();
+    const video = document.getElementById('video');
+    const message = document.getElementById('message');
+
+    async function startScanner() {
+      try {
+        const devices = await ZXing.BrowserMultiFormatReader.listVideoInputDevices();
+        const selectedDeviceId = devices[0]?.deviceId;
+        codeReader.decodeFromVideoDevice(selectedDeviceId, 'video', (result, err) => {
+          if (result) {
+            message.textContent = '✅ Codice letto: ' + result.text;
+            // Invia il risultato ad Adalo tramite WebView
+            window.postMessage(result.text);
+            // Ferma la scansione dopo un successo
+            codeReader.reset();
+          }
+        });
+      } catch (error) {
+        message.textContent = 'Errore: ' + error.message;
+      }
+    }
+
+    startScanner();
+  </script>
+</body>
+</html>
